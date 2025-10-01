@@ -29,7 +29,7 @@ export default function LoginPage() {
             <HeartHandshake className="h-8 w-8" />
           </div>
           <CardTitle className="font-headline text-3xl font-bold text-primary-foreground/90">
-            KinKnect
+            Rasijan Heritage
           </CardTitle>
           <CardDescription>
             Connecting families, one moment at a time.

@@ -43,7 +43,7 @@ export function AppSidebar() {
             <HeartHandshake />
           </div>
           <span className="text-lg font-semibold font-headline text-primary-foreground/90">
-            KinKnect
+            Rasijan Heritage
           </span>
         </div>
       </SidebarHeader>
