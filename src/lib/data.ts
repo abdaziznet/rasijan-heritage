@@ -1,3 +1,4 @@
+
 export type FamilyMember = {
   id: string;
   name: string;
@@ -30,8 +31,9 @@ export type ArisanPayment = {
 };
 
 export const familyMembers: FamilyMember[] = [
-  { id: '1', name: 'Grandpa Joe', parentId: null, avatarUrl: 'https://picsum.photos/seed/gm1/100/100', role: 'Patriarch' },
-  { id: '2', name: 'Grandma Sue', parentId: null, avatarUrl: 'https://picsum.photos/seed/gf1/100/100', role: 'Matriarch' },
+  { id: '0', name: 'Rasijan Family', parentId: null, avatarUrl: 'https://picsum.photos/seed/family/100/100', role: 'Family Root' },
+  { id: '1', name: 'Grandpa Joe', parentId: '0', avatarUrl: 'https://picsum.photos/seed/gm1/100/100', role: 'Patriarch' },
+  { id: '2', name: 'Grandma Sue', parentId: '0', avatarUrl: 'https://picsum.photos/seed/gf1/100/100', role: 'Matriarch' },
   { id: '3', name: 'John Doe', parentId: '1', avatarUrl: 'https://picsum.photos/seed/p1/100/100', role: 'Father' },
   { id: '4', name: 'Jane Doe', parentId: '2', avatarUrl: 'https://picsum.photos/seed/m1/100/100', role: 'Mother' },
   { id: '5', name: 'Peter Jones', parentId: '1', avatarUrl: 'https://picsum.photos/seed/p2/100/100', role: 'Uncle' },
@@ -74,4 +76,4 @@ export const arisanPayments: ArisanPayment[] = [
 
 export const getFamilyMemberById = (id: string) => familyMembers.find(m => m.id === id);
 
-export const arisanParticipants = familyMembers.filter(m => m.id !== '1' && m.id !== '2');
+export const arisanParticipants = familyMembers.filter(m => m.id !== '1' && m.id !== '2' && m.id !== '0');
