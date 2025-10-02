@@ -3,7 +3,7 @@
 import { arisanParticipants } from '@/lib/data';
 import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
-import { Award } from 'lucide-react';
+import { Award, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   AlertDialog,
