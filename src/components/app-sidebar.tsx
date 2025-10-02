@@ -23,6 +23,9 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from './ui/button';
+import { useAuth, useUser } from '@/firebase';
+import { getAuth } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -34,6 +37,16 @@ const navItems = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const auth = useAuth();
+  const { user } = useUser();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    if (auth) {
+      await auth.signOut();
+      router.push('/');
+    }
+  };
 
   return (
     <Sidebar>
@@ -70,18 +83,16 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-sidebar-border">
          <div className="flex items-center gap-3 p-2">
            <Avatar className="h-10 w-10">
-             <AvatarImage src="https://picsum.photos/seed/user/100/100" alt="@janedoe" />
-             <AvatarFallback>JD</AvatarFallback>
+             <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/user/100/100"} alt={user?.displayName || "user"} />
+             <AvatarFallback>{user?.displayName?.substring(0,2) || 'U'}</AvatarFallback>
            </Avatar>
            <div className="overflow-hidden">
-             <p className="font-semibold truncate">Jane Doe</p>
-             <p className="text-xs text-muted-foreground truncate">jane.doe@email.com</p>
+             <p className="font-semibold truncate">{user?.displayName}</p>
+             <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
            </div>
-           <Link href="/" className="ml-auto">
-            <Button variant="ghost" size="icon" className="text-muted-foreground">
+           <Button variant="ghost" size="icon" className="text-muted-foreground ml-auto" onClick={handleSignOut}>
                 <LogOut className="h-5 w-5" />
             </Button>
-           </Link>
          </div>
       </SidebarFooter>
     </Sidebar>

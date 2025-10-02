@@ -1,7 +1,12 @@
+'use client';
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { HeartHandshake } from "lucide-react";
-import Link from "next/link";
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { useFirebaseApp, useUser } from '@/firebase';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -21,6 +26,31 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 export default function LoginPage() {
+  const app = useFirebaseApp();
+  const auth = getAuth(app);
+  const { user, loading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, loading, router]);
+
+  const signInWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      router.push('/dashboard');
+    } catch (error) {
+      console.error("Error signing in with Google: ", error);
+    }
+  };
+
+  if (loading || user) {
+    return <div>Loading...</div>;
+  }
+
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-gradient-to-br from-background to-secondary p-4">
       <Card className="w-full max-w-md shadow-2xl">
@@ -39,12 +69,10 @@ export default function LoginPage() {
           <p className="text-center text-sm text-muted-foreground">
             Sign in to access your family dashboard.
           </p>
-          <Link href="/dashboard" className="w-full">
-            <Button variant="outline" className="w-full h-12 text-base">
-              <GoogleIcon className="mr-3 h-6 w-6" />
-              Sign in with Google
-            </Button>
-          </Link>
+          <Button variant="outline" className="w-full h-12 text-base" onClick={signInWithGoogle}>
+            <GoogleIcon className="mr-3 h-6 w-6" />
+            Sign in with Google
+          </Button>
         </CardContent>
       </Card>
     </main>
