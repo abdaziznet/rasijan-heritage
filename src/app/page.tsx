@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { HeartHandshake } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { useFirebaseApp, useUser } from '@/firebase';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -36,15 +36,23 @@ export default function LoginPage() {
       router.push('/dashboard');
     }
   }, [user, loading, router]);
+  
+  useEffect(() => {
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          // This is the signed-in user
+          const user = result.user;
+          router.push('/dashboard');
+        }
+      }).catch((error) => {
+        console.error("Error getting redirect result: ", error);
+      });
+  }, [auth, router]);
 
   const signInWithGoogle = async () => {
     const provider = new GoogleAuthProvider();
-    try {
-      await signInWithPopup(auth, provider);
-      router.push('/dashboard');
-    } catch (error) {
-      console.error("Error signing in with Google: ", error);
-    }
+    await signInWithRedirect(auth, provider);
   };
 
   if (loading || user) {
