@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Loader2, Wand2, Tent, Palette, Tram } from 'lucide-react';
+import { Loader2, Wand2, Tent, Palette, TramFront } from 'lucide-react';
 
 const formSchema = z.object({
   location: z.string().min(2, { message: 'Location is required.' }),
@@ -23,7 +23,7 @@ const formSchema = z.object({
 const icons = [
     <Tent key="1" className="h-8 w-8 text-primary" />,
     <Palette key="2" className="h-8 w-8 text-primary" />,
-    <Tram key="3" className="h-8 w-8 text-primary" />,
+    <TramFront key="3" className="h-8 w-8 text-primary" />,
 ]
 
 export function SuggestionClient() {
