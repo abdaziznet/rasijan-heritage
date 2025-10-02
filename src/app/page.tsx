@@ -31,23 +31,28 @@ export default function LoginPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && user) {
-      router.push('/dashboard');
-    }
-  }, [user, loading, router]);
+    if (loading) return; // Do nothing while loading
 
-  useEffect(() => {
+    if (user) {
+      router.push('/dashboard');
+      return;
+    }
+
+    // Only process redirect result if not loading and no user
     if (auth) {
       getRedirectResult(auth)
         .then((result) => {
           if (result) {
-            router.push('/dashboard');
+            // This will trigger the other useEffect to redirect to /dashboard
+            // No need to push router here again.
           }
         }).catch((error) => {
+          // Handle Errors here.
           console.error("Error getting redirect result: ", error.code, error.message);
         });
     }
-  }, [auth, router]);
+  }, [user, loading, auth, router]);
+
 
   const signInWithGoogle = async () => {
     if (auth) {
