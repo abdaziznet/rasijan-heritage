@@ -31,25 +31,17 @@ export default function LoginPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (loading) return; // Do nothing while loading
-
+    if (loading) {
+      return; // Wait until loading is complete
+    }
     if (user) {
       router.push('/dashboard');
-      return;
-    }
-
-    // Only process redirect result if not loading and no user
-    if (auth) {
-      getRedirectResult(auth)
-        .then((result) => {
-          if (result) {
-            // This will trigger the other useEffect to redirect to /dashboard
-            // No need to push router here again.
-          }
-        }).catch((error) => {
-          // Handle Errors here.
-          console.error("Error getting redirect result: ", error.code, error.message);
-        });
+    } else if (auth) {
+      // This is to handle the redirect back from Google
+      getRedirectResult(auth).catch((error) => {
+        // Handle Errors here.
+        console.error("Error from getRedirectResult: ", error);
+      });
     }
   }, [user, loading, auth, router]);
 
@@ -57,10 +49,13 @@ export default function LoginPage() {
   const signInWithGoogle = async () => {
     if (auth) {
       const provider = new GoogleAuthProvider();
+      // It's important to use signInWithRedirect in this environment.
       await signInWithRedirect(auth, provider);
     }
   };
 
+  // While loading or if user is already logged in, show a loading screen.
+  // This prevents the login UI from flashing.
   if (loading || user) {
     return <div className="flex min-h-screen w-full items-center justify-center">Loading...</div>;
   }
