@@ -36,7 +36,7 @@ export default function LoginPage() {
       router.push('/dashboard');
     }
   }, [user, loading, router]);
-  
+
   useEffect(() => {
     getRedirectResult(auth)
       .then((result) => {
@@ -46,7 +46,10 @@ export default function LoginPage() {
           router.push('/dashboard');
         }
       }).catch((error) => {
-        console.error("Error getting redirect result: ", error);
+        // Handle Errors here.
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        console.error("Error getting redirect result: ", errorCode, errorMessage);
       });
   }, [auth, router]);
 
@@ -56,7 +59,7 @@ export default function LoginPage() {
   };
 
   if (loading || user) {
-    return <div>Loading...</div>;
+    return <div className="flex min-h-screen w-full items-center justify-center">Loading...</div>;
   }
 
   return (
