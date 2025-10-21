@@ -1,3 +1,4 @@
+
 'use client';
 
 import { arisanParticipants } from '@/lib/data';
@@ -24,6 +25,7 @@ export function WinnerSpinner() {
   const [participants, setParticipants] = useState<typeof arisanParticipants>([]);
 
   useEffect(() => {
+    // To prevent hydration errors, we only set the participants on the client
     setParticipants(arisanParticipants);
   }, []);
 
@@ -43,7 +45,7 @@ export function WinnerSpinner() {
   };
 
   const itemAngle = 360 / participants.length;
-  const wheelRotation = winnerIndex !== null ? -winnerIndex * itemAngle : 0;
+  const wheelRotation = winnerIndex !== null ? -winnerIndex * itemAngle - itemAngle / 2 : 0;
   const totalRotation = wheelRotation + 360 * 10;
 
   return (
@@ -53,7 +55,7 @@ export function WinnerSpinner() {
           className="absolute w-full h-full rounded-full border-8 border-primary/20 bg-card shadow-inner"
         />
         <div 
-          className="absolute w-[95%] h-[95%] rounded-full overflow-hidden transition-transform duration-[5000ms] ease-out"
+          className="absolute w-full h-full rounded-full overflow-hidden transition-transform duration-[5000ms] ease-out"
           style={{
             transform: isSpinning ? `rotate(${totalRotation}deg)` : `rotate(${wheelRotation}deg)`,
           }}
@@ -64,29 +66,29 @@ export function WinnerSpinner() {
               className="absolute w-1/2 h-1/2 origin-bottom-right"
               style={{ 
                 transform: `rotate(${i * itemAngle}deg)`,
-                clipPath: `polygon(100% 100%, 0 0, ${101 * Math.tan(Math.PI/participants.length)}% 0)`
+                clipPath: `polygon(0 0, ${101 * Math.tan(Math.PI/participants.length)}% 0, 100% 100%)`
                }}
             >
               <div
                 className={cn(
-                  "flex items-center justify-center w-full h-full text-center p-4",
+                  "absolute w-full h-full flex items-center justify-end pr-[15%]",
                   i % 2 === 0 ? 'bg-secondary/30' : 'bg-secondary/50',
-                  )}
-                style={{transform: `rotate(${itemAngle/2}deg) translate(-25%, -25%)`}}
+                )}
+                style={{transform: `rotate(${itemAngle/2}deg)`}}
               >
                 <span className={cn(
-                  "text-sm font-semibold text-secondary-foreground -rotate-90",
-                  winner && winner.id === p.id && 'text-lg text-primary font-bold'
+                  "text-sm font-semibold text-secondary-foreground writing-mode-vertical-rl rotate-180",
+                   winner && winner.id === p.id && 'text-lg text-primary font-bold'
                   )}>{p.name}</span>
               </div>
             </div>
           ))}
         </div>
         
-        <div className="absolute top-1/2 right-[-20px] -translate-y-1/2 text-primary z-20 drop-shadow-md">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" transform="scale(2, 2) translate(-6, -6)"/>
-          </svg>
+        <div className="absolute top-[-15px] left-1/2 -translate-x-1/2 text-primary z-20 drop-shadow-md">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            </svg>
         </div>
         
         <Button 
