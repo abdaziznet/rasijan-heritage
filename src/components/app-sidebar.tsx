@@ -26,6 +26,7 @@ import { Button } from './ui/button';
 import { useAuth, useUser } from '@/firebase';
 import { getAuth } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { SheetTitle } from './ui/sheet';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -50,6 +51,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
+      <SheetTitle className="sr-only">Sidebar Navigation</SheetTitle>
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20 text-primary">
