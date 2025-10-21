@@ -38,6 +38,7 @@ export function WinnerSpinner({ participants }: WinnerSpinnerProps) {
     if (isSpinning || participants.length === 0) return;
     setIsSpinning(true);
     setWinner(null);
+    setWinnerIndex(null); // Reset index before spin
 
     const winnerIdx = Math.floor(Math.random() * participants.length);
     
@@ -50,7 +51,7 @@ export function WinnerSpinner({ participants }: WinnerSpinnerProps) {
       setIsSpinning(false);
       setWinner(participants[winnerIdx]);
       setShowWinnerDialog(true);
-    }, 5100); // 5s spin duration + 100ms delay
+    }, 8100); // 8s spin duration + 100ms delay
   };
 
   const itemAngle = 360 / participants.length;
@@ -58,7 +59,7 @@ export function WinnerSpinner({ participants }: WinnerSpinnerProps) {
   const getRotation = (index: number | null) => {
     if (index === null) return 0;
     const angle = -index * itemAngle - itemAngle / 2;
-    return isSpinning ? angle + 360 * 10 : angle; // 10 full spins
+    return isSpinning ? angle + 360 * 15 : angle; // 15 full spins for more visual effect
   };
 
   const wheelRotation = getRotation(winnerIndex);
@@ -114,8 +115,12 @@ export function WinnerSpinner({ participants }: WinnerSpinnerProps) {
         </div>
 
         <div 
-          className="absolute w-full h-full rounded-full transition-transform duration-[5000ms] ease-out-quad"
-          style={{ transform: `rotate(${wheelRotation}deg)` }}
+          className="absolute w-full h-full rounded-full transition-transform"
+          style={{ 
+            transform: `rotate(${wheelRotation}deg)`,
+            transitionDuration: isSpinning ? '8000ms' : '0ms',
+            transitionTimingFunction: 'cubic-bezier(0.1, 0.5, 0.2, 1)',
+          }}
         >
           <svg viewBox="0 0 200 200" className="w-full h-full">
             <defs>
