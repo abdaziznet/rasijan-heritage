@@ -1,3 +1,6 @@
+'use client';
+
+import { useUser } from "@/firebase";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,7 +10,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { familyMembers } from "@/lib/data";
 
 export default function ProfilePage() {
+    const { user } = useUser();
     const potentialParents = familyMembers.filter(m => familyMembers.some(child => child.parentId === m.id));
+
+    const firstName = user?.displayName?.split(' ')[0] || '';
+    const lastName = user?.displayName?.split(' ').slice(1).join(' ') || '';
 
   return (
     <div className="space-y-8">
@@ -21,16 +28,16 @@ export default function ProfilePage() {
           <div className="flex flex-col sm:flex-row items-center gap-6">
             <div className="relative">
                 <Avatar className="w-24 h-24 border-4 border-background shadow-md">
-                    <AvatarImage src="https://picsum.photos/seed/user/200/200" alt="Jane Doe" />
-                    <AvatarFallback>JD</AvatarFallback>
+                    <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/user/200/200"} alt={user?.displayName || "User"} />
+                    <AvatarFallback>{user?.displayName?.substring(0, 2).toUpperCase() || 'U'}</AvatarFallback>
                 </Avatar>
                 <Button size="icon" className="absolute -bottom-2 -right-2 rounded-full h-8 w-8">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H3a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h9z"></path><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="12" y2="12"></line><path d="m18.5 14.5-1 1-2-2-1 1 2 2-4 4h3v-3l4-4Z"></path></svg>
                 </Button>
             </div>
             <div>
-                <CardTitle className="text-2xl">Jane Doe</CardTitle>
-                <CardDescription>jane.doe@email.com</CardDescription>
+                <CardTitle className="text-2xl">{user?.displayName}</CardTitle>
+                <CardDescription>{user?.email}</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -38,20 +45,20 @@ export default function ProfilePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                     <Label htmlFor="firstName">First Name</Label>
-                    <Input id="firstName" defaultValue="Jane" />
+                    <Input id="firstName" defaultValue={firstName} />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="lastName">Last Name</Label>
-                    <Input id="lastName" defaultValue="Doe" />
+                    <Input id="lastName" defaultValue={lastName} />
                 </div>
             </div>
              <div className="space-y-2">
                 <Label htmlFor="role">Role in Family</Label>
-                <Input id="role" defaultValue="Mother" placeholder="e.g., Mother, Cousin, Son" />
+                <Input id="role" placeholder="e.g., Mother, Cousin, Son" />
             </div>
              <div className="space-y-2">
                 <Label htmlFor="parent">Family Relationship (Child of)</Label>
-                <Select defaultValue="2">
+                <Select>
                     <SelectTrigger id="parent">
                         <SelectValue placeholder="Select your parent" />
                     </SelectTrigger>
