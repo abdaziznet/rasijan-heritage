@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
 import { Award, Trophy } from 'lucide-react';
 import {
@@ -31,38 +31,44 @@ interface WinnerSpinnerProps {
 export function WinnerSpinner({ participants }: WinnerSpinnerProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [winner, setWinner] = useState<FamilyMember | null>(null);
-  const [winnerIndex, setWinnerIndex] = useState<number | null>(null);
+  const [finalRotation, setFinalRotation] = useState(0);
   const [showWinnerDialog, setShowWinnerDialog] = useState(false);
+  const [wheelRotation, setWheelRotation] = useState(0);
+
+  // Avoid hydration issues by calculating random values on the client only
+  const [spinSeed, setSpinSeed] = useState(0);
+  useEffect(() => {
+    setSpinSeed(Math.random());
+  }, []);
+
   
   const spin = () => {
     if (isSpinning || participants.length === 0) return;
     setIsSpinning(true);
     setWinner(null);
-    setWinnerIndex(null); // Reset index before spin
 
     const winnerIdx = Math.floor(Math.random() * participants.length);
+    const itemAngle = 360 / participants.length;
     
-    // We set the final index after a short delay to allow the animation to start
-    setTimeout(() => {
-      setWinnerIndex(winnerIdx);
-    }, 100);
+    // Add a random offset to stop within the segment, not just at the center
+    // Add a small margin (e.g., 5 degrees) from the edges for better visual
+    const randomOffset = (Math.random() * (itemAngle - 10)) - (itemAngle / 2) + 5;
+    const baseAngle = -winnerIdx * itemAngle;
+    const finalAngle = baseAngle + randomOffset;
     
+    setFinalRotation(finalAngle);
+
+    // Start the animation
+    setWheelRotation(prev => prev + 360 * 15 + (finalAngle - (prev % 360)));
+
     setTimeout(() => {
       setIsSpinning(false);
       setWinner(participants[winnerIdx]);
       setShowWinnerDialog(true);
-    }, 8100); // 8s spin duration + 100ms delay
+    }, 8100);
   };
 
   const itemAngle = 360 / participants.length;
-  // Adjust the rotation to point the middle of the segment to the top
-  const getRotation = (index: number | null) => {
-    if (index === null) return 0;
-    const angle = -index * itemAngle - itemAngle / 2;
-    return isSpinning ? angle + 360 * 15 : angle; // 15 full spins for more visual effect
-  };
-
-  const wheelRotation = getRotation(winnerIndex);
 
   const getPath = (angle: number, radius: number): string => {
     const startAngle = -angle / 2;
