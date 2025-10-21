@@ -103,8 +103,8 @@ export default function ArisanPage() {
         <p className="text-muted-foreground">Manage payments and draw the next lucky winner.</p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
+        <div className="xl:col-span-2 grid gap-8">
             <Card className="shadow-lg h-full">
                 <CardHeader>
                     <CardTitle>Winner Selection</CardTitle>
@@ -167,9 +167,68 @@ export default function ArisanPage() {
                    </div>
                 </CardContent>
             </Card>
-        </div>
 
-        <div className="lg:col-span-1 space-y-8">
+            <Card>
+              <CardHeader>
+                  <CardTitle>Payment Log</CardTitle>
+                  <CardDescription>Track this round's arisan payments.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Arisan Status</TableHead>
+                        <TableHead className="text-right">Payment</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {participants.map((p) => {
+                        const status = statuses[p.id] || { payment: 'unpaid', arisan: 'waiting' };
+                        return (
+                        <TableRow key={p.id}>
+                          <TableCell className="font-medium">{p.name}</TableCell>
+                          <TableCell>
+                             <Badge variant={status.arisan === 'received' ? 'secondary' : 'outline'}>
+                              {status.arisan === 'received' ? 'Received' : 'Waiting'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>
+                                  <div>{p.name}</div>
+                                  {status.payment === 'paid_with_note' && status.note && (
+                                      <div className="text-xs font-normal text-muted-foreground italic">Note: {status.note}</div>
+                                  )}
+                                </DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => handlePaymentStatusChange(p.id, 'paid')}>
+                                  Paid
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handlePaymentStatusChange(p.id, 'unpaid')}>
+                                  Not Yet Paid
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handlePaymentStatusChange(p.id, 'paid_with_note')}>
+                                  Paid, with notes
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      )})}
+                    </TableBody>
+                  </Table>
+              </CardContent>
+            </Card>
+        </div>
+        
+        <div className="xl:col-span-1 space-y-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Total Collected</CardTitle>
@@ -180,68 +239,8 @@ export default function ArisanPage() {
               <p className="text-xs text-muted-foreground">from {arisanPayments.length} payments this round</p>
             </CardContent>
           </Card>
-          
-          <Card>
-            <CardHeader>
-                <CardTitle>Payment Log</CardTitle>
-                <CardDescription>Track this round's arisan payments.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Arisan Status</TableHead>
-                      <TableHead className="text-right">Payment</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {participants.map((p) => {
-                      const status = statuses[p.id] || { payment: 'unpaid', arisan: 'waiting' };
-                      return (
-                      <TableRow key={p.id}>
-                        <TableCell className="font-medium">{p.name}</TableCell>
-                        <TableCell>
-                           <Badge variant={status.arisan === 'received' ? 'secondary' : 'outline'}>
-                            {status.arisan === 'received' ? 'Received' : 'Waiting'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuLabel>
-                                <div>{p.name}</div>
-                                {status.payment === 'paid_with_note' && status.note && (
-                                    <div className="text-xs font-normal text-muted-foreground italic">Note: {status.note}</div>
-                                )}
-                              </DropdownMenuLabel>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem onClick={() => handlePaymentStatusChange(p.id, 'paid')}>
-                                Paid
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handlePaymentStatusChange(p.id, 'unpaid')}>
-                                Not Yet Paid
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handlePaymentStatusChange(p.id, 'paid_with_note')}>
-                                Paid, with notes
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    )})}
-                  </TableBody>
-                </Table>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>
   );
 }
-
