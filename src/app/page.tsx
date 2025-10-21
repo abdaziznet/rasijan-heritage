@@ -32,14 +32,14 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (loading) {
-      return; // Wait until loading is complete
+      return; // Wait for Firebase auth to initialize
     }
     if (user) {
       router.push('/dashboard');
     } else if (auth) {
-      // This is to handle the redirect back from Google
+      // If no user, check for redirect result. This is crucial for the redirect flow.
       getRedirectResult(auth).catch((error) => {
-        // Handle Errors here.
+        // Handle errors from getRedirectResult, such as `auth/account-exists-with-different-credential`
         console.error("Error from getRedirectResult: ", error);
       });
     }
@@ -49,13 +49,14 @@ export default function LoginPage() {
   const signInWithGoogle = async () => {
     if (auth) {
       const provider = new GoogleAuthProvider();
-      // It's important to use signInWithRedirect in this environment.
+      // Using signInWithRedirect is essential in some environments like Firebase Studio
       await signInWithRedirect(auth, provider);
+    } else {
+        console.error("Firebase auth object is not available.");
     }
   };
 
-  // While loading or if user is already logged in, show a loading screen.
-  // This prevents the login UI from flashing.
+  // Render a loading state to prevent the login UI from flashing
   if (loading || user) {
     return <div className="flex min-h-screen w-full items-center justify-center">Loading...</div>;
   }
@@ -78,7 +79,7 @@ export default function LoginPage() {
           <p className="text-center text-sm text-muted-foreground">
             Sign in to access your family dashboard.
           </p>
-          <Button variant="outline" className="w-full h-12 text-base" onClick={signInWithGoogle}>
+          <Button variant="outline" className="w-full h-12 text-base" onClick={signInWithGoogle} disabled={!auth}>
             <GoogleIcon className="mr-3 h-6 w-6" />
             Sign in with Google
           </Button>
