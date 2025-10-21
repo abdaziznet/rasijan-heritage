@@ -7,19 +7,44 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { arisanPayments, arisanParticipants as initialParticipants, getFamilyMemberById } from "@/lib/data";
-import { DollarSign, Send, Users, Trash2, UserPlus } from "lucide-react";
+import { arisanPayments, arisanParticipants as initialParticipants } from "@/lib/data";
+import { DollarSign, Send, Users, Trash2, UserPlus, MoreHorizontal } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useState, useEffect } from "react";
 import type { FamilyMember } from "@/lib/data";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+
+type PaymentStatus = 'paid' | 'unpaid' | 'paid_with_note';
+type ArisanStatus = 'received' | 'waiting';
+
+interface ParticipantStatus {
+  payment: PaymentStatus;
+  arisan: ArisanStatus;
+  note?: string;
+}
+
+const initialStatuses: Record<string, ParticipantStatus> = {
+  '3': { payment: 'paid', arisan: 'waiting' },
+  '4': { payment: 'paid', arisan: 'waiting' },
+  '5': { payment: 'paid', arisan: 'waiting' },
+  '6': { payment: 'paid', arisan: 'waiting' },
+  '7': { payment: 'unpaid', arisan: 'waiting' },
+  '8': { payment: 'unpaid', arisan: 'waiting' },
+  '9': { payment: 'unpaid', arisan: 'waiting' },
+};
+
 
 export default function ArisanPage() {
   const [participants, setParticipants] = useState<FamilyMember[]>([]);
   const [newParticipantName, setNewParticipantName] = useState("");
+  const [statuses, setStatuses] = useState<Record<string, ParticipantStatus>>({});
   
   useEffect(() => {
-    // To prevent hydration errors with the spinner, we only set the participants on the client
+    // To prevent hydration errors, we only set state on the client
     setParticipants(initialParticipants);
+    setStatuses(initialStatuses);
   }, []);
   
   const totalCollected = arisanPayments.reduce((acc, p) => acc + p.amount, 0);
@@ -28,8 +53,9 @@ export default function ArisanPage() {
     e.preventDefault();
     if (newParticipantName.trim() === "") return;
 
+    const newId = crypto.randomUUID();
     const newParticipant: FamilyMember = {
-      id: crypto.randomUUID(),
+      id: newId,
       name: newParticipantName.trim(),
       parentId: null,
       avatarUrl: `https://picsum.photos/seed/${newParticipantName.trim()}/100/100`,
@@ -37,13 +63,38 @@ export default function ArisanPage() {
     };
     
     setParticipants(prev => [...prev, newParticipant]);
+    setStatuses(prev => ({
+      ...prev,
+      [newId]: { payment: 'unpaid', arisan: 'waiting' }
+    }));
     setNewParticipantName("");
   };
 
   const handleRemoveParticipant = (id: string) => {
     setParticipants(prev => prev.filter(p => p.id !== id));
+    setStatuses(prev => {
+      const newStatuses = { ...prev };
+      delete newStatuses[id];
+      return newStatuses;
+    });
   };
 
+  const handlePaymentStatusChange = (id: string, status: PaymentStatus) => {
+    if (status === 'paid_with_note') {
+      const note = prompt("Enter payment note:");
+      if (note !== null) {
+        setStatuses(prev => ({
+          ...prev,
+          [id]: { ...prev[id], payment: status, note: note }
+        }));
+      }
+    } else {
+       setStatuses(prev => ({
+        ...prev,
+        [id]: { ...prev[id], payment: status, note: '' }
+      }));
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -132,21 +183,60 @@ export default function ArisanPage() {
           
           <Card>
             <CardHeader>
-                <CardTitle>Log a Payment</CardTitle>
-                <CardDescription>Enter a new arisan payment.</CardDescription>
+                <CardTitle>Payment Log</CardTitle>
+                <CardDescription>Track this round's arisan payments.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
-                    <Input id="name" placeholder="Family member's name" />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="amount">Amount</Label>
-                    <Input id="amount" type="number" placeholder="$50.00" />
-                </div>
-                <Button className="w-full">
-                    <Send className="mr-2 h-4 w-4" /> Submit Payment
-                </Button>
+            <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Arisan Status</TableHead>
+                      <TableHead className="text-right">Payment</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {participants.map((p) => {
+                      const status = statuses[p.id] || { payment: 'unpaid', arisan: 'waiting' };
+                      return (
+                      <TableRow key={p.id}>
+                        <TableCell className="font-medium">{p.name}</TableCell>
+                        <TableCell>
+                           <Badge variant={status.arisan === 'received' ? 'secondary' : 'outline'}>
+                            {status.arisan === 'received' ? 'Received' : 'Waiting'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>
+                                <div>{p.name}</div>
+                                {status.payment === 'paid_with_note' && status.note && (
+                                    <div className="text-xs font-normal text-muted-foreground italic">Note: {status.note}</div>
+                                )}
+                              </DropdownMenuLabel>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem onClick={() => handlePaymentStatusChange(p.id, 'paid')}>
+                                Paid
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handlePaymentStatusChange(p.id, 'unpaid')}>
+                                Not Yet Paid
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handlePaymentStatusChange(p.id, 'paid_with_note')}>
+                                Paid, with notes
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    )})}
+                  </TableBody>
+                </Table>
             </CardContent>
           </Card>
         </div>
@@ -154,3 +244,4 @@ export default function ArisanPage() {
     </div>
   );
 }
+
