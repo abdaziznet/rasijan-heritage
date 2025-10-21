@@ -1,8 +1,7 @@
 
 'use client';
 
-import { arisanParticipants } from '@/lib/data';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from './ui/button';
 import { Award, Trophy } from 'lucide-react';
 import {
@@ -13,7 +12,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import type { FamilyMember } from '@/lib/data';
 
 // More vibrant colors for the wheel segments
 const segmentColors = [
@@ -24,19 +24,16 @@ const segmentColors = [
   'hsl(var(--chart-5))',
 ];
 
-export function WinnerSpinner() {
+interface WinnerSpinnerProps {
+    participants: FamilyMember[];
+}
+
+export function WinnerSpinner({ participants }: WinnerSpinnerProps) {
   const [isSpinning, setIsSpinning] = useState(false);
-  const [winner, setWinner] = useState<typeof arisanParticipants[0] | null>(null);
+  const [winner, setWinner] = useState<FamilyMember | null>(null);
   const [winnerIndex, setWinnerIndex] = useState<number | null>(null);
   const [showWinnerDialog, setShowWinnerDialog] = useState(false);
   
-  const [participants, setParticipants] = useState<typeof arisanParticipants>([]);
-
-  useEffect(() => {
-    // To prevent hydration errors, we only set the participants on the client
-    setParticipants(arisanParticipants);
-  }, []);
-
   const spin = () => {
     if (isSpinning || participants.length === 0) return;
     setIsSpinning(true);
@@ -58,7 +55,7 @@ export function WinnerSpinner() {
 
   const itemAngle = 360 / participants.length;
   // Adjust the rotation to point the middle of the segment to the top
-  const getRotation = (index: number) => {
+  const getRotation = (index: number | null) => {
     if (index === null) return 0;
     const angle = -index * itemAngle - itemAngle / 2;
     return isSpinning ? angle + 360 * 10 : angle; // 10 full spins
@@ -95,9 +92,20 @@ export function WinnerSpinner() {
     return `M ${start.x},${start.y} A ${textRadius},${textRadius} 0 0,1 ${end.x},${end.y}`;
   };
 
+  if (participants.length === 0) {
+    return (
+      <div className="relative w-full aspect-square max-w-sm mx-auto flex items-center justify-center">
+        <div className="text-center text-muted-foreground">
+          <p>No participants to display.</p>
+          <p>Add members to the arisan.</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <>
-      <div className="relative w-full aspect-square max-w-md mx-auto flex items-center justify-center">
+      <div className="relative w-full aspect-square max-w-sm mx-auto flex items-center justify-center">
         {/* The Pointer */}
         <div className="absolute top-[-10px] left-1/2 -translate-x-1/2 z-20 text-primary drop-shadow-lg">
           <svg width="40" height="50" viewBox="0 0 100 125" fill="currentColor">
