@@ -21,7 +21,6 @@ export function WinnerSpinner() {
   const [winnerIndex, setWinnerIndex] = useState<number | null>(null);
   const [showWinnerDialog, setShowWinnerDialog] = useState(false);
   
-  // Use state for participants to prevent hydration errors if data were dynamic
   const [participants, setParticipants] = useState<typeof arisanParticipants>([]);
 
   useEffect(() => {
@@ -45,34 +44,48 @@ export function WinnerSpinner() {
 
   const itemAngle = 360 / participants.length;
   const wheelRotation = winnerIndex !== null ? -winnerIndex * itemAngle : 0;
+  const totalRotation = wheelRotation + 360 * 10;
 
   return (
     <>
       <div className="relative w-full aspect-square max-w-md mx-auto flex items-center justify-center">
         <div 
-          className="absolute w-[95%] h-[95%] rounded-full border-4 border-dashed border-secondary transition-transform duration-[5000ms] ease-in-out"
+          className="absolute w-full h-full rounded-full border-8 border-primary/20 bg-card shadow-inner"
+        />
+        <div 
+          className="absolute w-[95%] h-[95%] rounded-full overflow-hidden transition-transform duration-[5000ms] ease-out"
           style={{
-            transform: isSpinning ? `rotate(${wheelRotation + 360 * 10}deg)` : `rotate(${wheelRotation}deg)`,
+            transform: isSpinning ? `rotate(${totalRotation}deg)` : `rotate(${wheelRotation}deg)`,
           }}
         >
           {participants.map((p, i) => (
             <div
               key={p.id}
-              className="absolute top-1/2 left-1/2 w-1/2 h-1 origin-left text-sm"
-              style={{ transform: `rotate(${i * itemAngle}deg)` }}
+              className="absolute w-1/2 h-1/2 origin-bottom-right"
+              style={{ 
+                transform: `rotate(${i * itemAngle}deg)`,
+                clipPath: `polygon(100% 100%, 0 0, ${101 * Math.tan(Math.PI/participants.length)}% 0)`
+               }}
             >
-              <span className={cn(
-                "ml-4 p-1 rounded",
-                winner && winner.id === p.id && 'bg-yellow-300 font-bold'
-                )}>{p.name}</span>
+              <div
+                className={cn(
+                  "flex items-center justify-center w-full h-full text-center p-4",
+                  i % 2 === 0 ? 'bg-secondary/30' : 'bg-secondary/50',
+                  )}
+                style={{transform: `rotate(${itemAngle/2}deg) translate(-25%, -25%)`}}
+              >
+                <span className={cn(
+                  "text-sm font-semibold text-secondary-foreground -rotate-90",
+                  winner && winner.id === p.id && 'text-lg text-primary font-bold'
+                  )}>{p.name}</span>
+              </div>
             </div>
           ))}
         </div>
         
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-primary rounded-full z-10"></div>
-        <div className="absolute top-1/2 right-[-10px] -translate-y-1/2 text-primary z-20">
+        <div className="absolute top-1/2 right-[-20px] -translate-y-1/2 text-primary z-20 drop-shadow-md">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M15 4L6 12l9 8z"/>
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" transform="scale(2, 2) translate(-6, -6)"/>
           </svg>
         </div>
         
@@ -80,7 +93,7 @@ export function WinnerSpinner() {
           onClick={spin}
           disabled={isSpinning}
           size="lg"
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full text-lg font-bold flex-col gap-1 shadow-lg"
+          className="relative z-10 w-32 h-32 rounded-full text-lg font-bold flex-col gap-1 shadow-xl border-4 border-background"
         >
           <Award size={24} />
           {isSpinning ? 'Spinning...' : 'Draw Winner'}
