@@ -5,7 +5,6 @@ import { arisanParticipants } from '@/lib/data';
 import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
 import { Award, Trophy } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,6 +14,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+
+// More vibrant colors for the wheel segments
+const segmentColors = [
+  'hsl(var(--chart-1))',
+  'hsl(var(--chart-2))',
+  'hsl(var(--chart-3))',
+  'hsl(var(--chart-4))',
+  'hsl(var(--chart-5))',
+];
 
 export function WinnerSpinner() {
   const [isSpinning, setIsSpinning] = useState(false);
@@ -35,63 +43,101 @@ export function WinnerSpinner() {
     setWinner(null);
 
     const winnerIdx = Math.floor(Math.random() * participants.length);
-    setWinnerIndex(winnerIdx);
+    
+    // We set the final index after a short delay to allow the animation to start
+    setTimeout(() => {
+      setWinnerIndex(winnerIdx);
+    }, 100);
     
     setTimeout(() => {
       setIsSpinning(false);
       setWinner(participants[winnerIdx]);
       setShowWinnerDialog(true);
-    }, 5000); // 5s spin duration
+    }, 5100); // 5s spin duration + 100ms delay
   };
 
   const itemAngle = 360 / participants.length;
-  const wheelRotation = winnerIndex !== null ? -winnerIndex * itemAngle : 0;
-  const totalRotation = wheelRotation + 360 * 10;
+  // Adjust the rotation to point the middle of the segment to the top
+  const getRotation = (index: number) => {
+    if (index === null) return 0;
+    const angle = -index * itemAngle - itemAngle / 2;
+    return isSpinning ? angle + 360 * 10 : angle; // 10 full spins
+  };
+
+  const wheelRotation = getRotation(winnerIndex);
+
+  const getPath = (angle: number, radius: number): string => {
+    const startAngle = -angle / 2;
+    const endAngle = angle / 2;
+    const start = {
+      x: radius + radius * Math.sin(startAngle * Math.PI / 180),
+      y: radius - radius * Math.cos(startAngle * Math.PI / 180),
+    };
+    const end = {
+      x: radius + radius * Math.sin(endAngle * Math.PI / 180),
+      y: radius - radius * Math.cos(endAngle * Math.PI / 180),
+    };
+    return `M ${radius},${radius} L ${start.x},${start.y} A ${radius},${radius} 0 0,1 ${end.x},${end.y} Z`;
+  };
+  
+  const getTextPath = (angle: number, radius: number): string => {
+    const textRadius = radius * 0.7; // Position text inside the segment
+    const startAngle = -angle / 4; // Adjust text curve
+    const endAngle = angle / 4;
+    const start = {
+      x: radius + textRadius * Math.sin(startAngle * Math.PI / 180),
+      y: radius - textRadius * Math.cos(startAngle * Math.PI / 180),
+    };
+    const end = {
+      x: radius + textRadius * Math.sin(endAngle * Math.PI / 180),
+      y: radius - textRadius * Math.cos(endAngle * Math.PI / 180),
+    };
+    return `M ${start.x},${start.y} A ${textRadius},${textRadius} 0 0,1 ${end.x},${end.y}`;
+  };
 
   return (
     <>
       <div className="relative w-full aspect-square max-w-md mx-auto flex items-center justify-center">
-        <div 
-          className="absolute w-full h-full rounded-full border-8 border-primary/20 bg-card shadow-inner"
-        />
-        <div 
-          className="absolute w-full h-full rounded-full overflow-hidden transition-transform duration-[5000ms] ease-out"
-          style={{
-            transform: isSpinning ? `rotate(${totalRotation}deg)` : `rotate(${wheelRotation}deg)`,
-          }}
-        >
-          {participants.map((p, i) => (
-            <div
-              key={p.id}
-              className="absolute w-1/2 h-1/2 origin-bottom-right"
-              style={{ 
-                transform: `rotate(${i * itemAngle}deg)`,
-                clipPath: `polygon(0 0, ${100 * Math.tan(Math.PI/participants.length)}% 0, 100% 100%, 0 0)`
-               }}
-            >
-              <div
-                className={cn(
-                  "absolute w-full h-full flex items-center justify-center text-secondary-foreground",
-                  i % 2 === 0 ? 'bg-secondary/30' : 'bg-secondary/50'
-                )}
-                style={{
-                  transform: `rotate(${itemAngle/2}deg) translateY(-50%)`,
-                  transformOrigin: 'bottom center',
-                }}
-              >
-                <span className={cn(
-                  "text-sm font-semibold",
-                   winner && winner.id === p.id && 'text-lg text-primary font-bold'
-                  )}>{p.name}</span>
-              </div>
-            </div>
-          ))}
+        {/* The Pointer */}
+        <div className="absolute top-[-10px] left-1/2 -translate-x-1/2 z-20 text-primary drop-shadow-lg">
+          <svg width="40" height="50" viewBox="0 0 100 125" fill="currentColor">
+            <path d="M50 0 L100 50 L50 125 L0 50 Z" />
+          </svg>
         </div>
-        
-        <div className="absolute top-[-15px] left-1/2 -translate-x-1/2 text-primary z-20 drop-shadow-md">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-            </svg>
+
+        <div 
+          className="absolute w-full h-full rounded-full transition-transform duration-[5000ms] ease-out-quad"
+          style={{ transform: `rotate(${wheelRotation}deg)` }}
+        >
+          <svg viewBox="0 0 200 200" className="w-full h-full">
+            <defs>
+              {participants.map((p, i) => (
+                <path key={`textpath-${p.id}`} id={`text-path-${i}`} d={getTextPath(itemAngle, 100)} />
+              ))}
+            </defs>
+            <g>
+              {participants.map((p, i) => (
+                <g key={p.id} transform={`rotate(${i * itemAngle} 100 100)`}>
+                  <path
+                    d={getPath(itemAngle, 100)}
+                    fill={segmentColors[i % segmentColors.length]}
+                    stroke="hsl(var(--card))"
+                    strokeWidth="2"
+                  />
+                  <text 
+                    fill="hsl(var(--card-foreground))"
+                    fontSize="10"
+                    fontWeight="bold"
+                    textAnchor="middle"
+                  >
+                    <textPath href={`#text-path-${i}`} startOffset="50%">
+                      {p.name}
+                    </textPath>
+                  </text>
+                </g>
+              ))}
+            </g>
+          </svg>
         </div>
         
         <Button 
