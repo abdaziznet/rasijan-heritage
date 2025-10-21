@@ -45,7 +45,7 @@ export function WinnerSpinner() {
   };
 
   const itemAngle = 360 / participants.length;
-  const wheelRotation = winnerIndex !== null ? -winnerIndex * itemAngle - itemAngle / 2 : 0;
+  const wheelRotation = winnerIndex !== null ? -winnerIndex * itemAngle : 0;
   const totalRotation = wheelRotation + 360 * 10;
 
   return (
@@ -66,18 +66,21 @@ export function WinnerSpinner() {
               className="absolute w-1/2 h-1/2 origin-bottom-right"
               style={{ 
                 transform: `rotate(${i * itemAngle}deg)`,
-                clipPath: `polygon(0 0, ${101 * Math.tan(Math.PI/participants.length)}% 0, 100% 100%)`
+                clipPath: `polygon(0 0, ${100 * Math.tan(Math.PI/participants.length)}% 0, 100% 100%, 0 0)`
                }}
             >
               <div
                 className={cn(
-                  "absolute w-full h-full flex items-center justify-end pr-[15%]",
-                  i % 2 === 0 ? 'bg-secondary/30' : 'bg-secondary/50',
+                  "absolute w-full h-full flex items-center justify-center text-secondary-foreground",
+                  i % 2 === 0 ? 'bg-secondary/30' : 'bg-secondary/50'
                 )}
-                style={{transform: `rotate(${itemAngle/2}deg)`}}
+                style={{
+                  transform: `rotate(${itemAngle/2}deg) translateY(-50%)`,
+                  transformOrigin: 'bottom center',
+                }}
               >
                 <span className={cn(
-                  "text-sm font-semibold text-secondary-foreground writing-mode-vertical-rl rotate-180",
+                  "text-sm font-semibold",
                    winner && winner.id === p.id && 'text-lg text-primary font-bold'
                   )}>{p.name}</span>
               </div>
