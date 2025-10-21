@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { HeartHandshake } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { useAuth, useUser } from '@/firebase';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -36,21 +36,19 @@ export default function LoginPage() {
     }
     if (user) {
       router.push('/dashboard');
-    } else if (auth) {
-      // If no user, check for redirect result. This is crucial for the redirect flow.
-      getRedirectResult(auth).catch((error) => {
-        // Handle errors from getRedirectResult, such as `auth/account-exists-with-different-credential`
-        console.error("Error from getRedirectResult: ", error);
-      });
     }
-  }, [user, loading, auth, router]);
+  }, [user, loading, router]);
 
 
   const signInWithGoogle = async () => {
     if (auth) {
       const provider = new GoogleAuthProvider();
-      // Using signInWithRedirect is essential in some environments like Firebase Studio
-      await signInWithRedirect(auth, provider);
+      try {
+        await signInWithPopup(auth, provider);
+        // The useEffect will handle the redirect to the dashboard
+      } catch (error) {
+        console.error("Error during sign in with popup: ", error);
+      }
     } else {
         console.error("Firebase auth object is not available.");
     }
