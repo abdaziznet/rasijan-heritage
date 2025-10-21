@@ -1,3 +1,5 @@
+'use client';
+
 import { CountdownTimer } from "@/components/countdown-timer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,14 +9,16 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Calendar, Newspaper, Pin } from "lucide-react";
 import Image from "next/image";
 import { format } from 'date-fns';
+import { useUser } from "@/firebase";
 
 export default function DashboardPage() {
+  const { user } = useUser();
   const familyHighlights = PlaceHolderImages.slice(0, 4);
 
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-3xl font-bold font-headline">Welcome, Jane!</h1>
+        <h1 className="text-3xl font-bold font-headline">Welcome, {user?.displayName?.split(' ')[0] || 'Friend'}!</h1>
         <p className="text-muted-foreground">Here's what's happening in your family circle.</p>
       </header>
 
